@@ -3,7 +3,7 @@ const E = require('../js/engine.js');
 const J = E.JOKER;
 // 'S3 H10 JK' -> ids
 const c = str => str.split(' ').map(t => (t === 'JK' ? J : E.RANKS.indexOf(t.slice(1)) * 4 + 'SHDC'.indexOf(t[0])));
-const ok = (a, b, rev) => E.beats(E.classify(c(a), rev), b && E.classify(c(b), rev), rev);
+const ok = (a, b, rev) => E.beats(E.classify(c(a)), b && E.classify(c(b)), rev);
 function rig(hands, over = {}) {
   const s = E.newGame(() => 0.5);
   s.players.forEach((p, i) => { p.hand = c(hands[i]).sort((a, b) => a - b); });
@@ -21,16 +21,16 @@ test('deals 10 each and discards 3', () => {
 test('recognises sets and runs', () => {
   assert.deepEqual(E.classify(c('S5 H5')), { type: 'set', size: 2, rank: 2 });
   assert.deepEqual(E.classify(c('S5 S6 S7')), { type: 'run', size: 3, rank: 2 });
-  assert.equal(E.classify(c('S5 JK')).type, 'set');
   for (const bad of ['S5 S6', 'S5 H6 S7', 'S5 S6 S8', 'SA S2 S3', 'S5 H5 S6', 'S5 S8 JK']) assert.equal(E.classify(c(bad)), null, bad);
 });
 
-test('joker in a run takes the strongest reading', () => {
-  assert.equal(E.classify(c('S5 S7 JK')).rank, 2);
-  assert.equal(E.classify(c('S5 S6 JK')).rank, 2);
-  assert.equal(E.classify(c('S5 S6 JK'), true).rank, 1);
-  assert.equal(E.classify(c('SA S2 JK')).rank, 10);
-  assert.equal(E.classify(c('S3 S4 JK'), true).rank, 0);
+test('the joker is a single above 2 and never wild', () => {
+  assert.deepEqual(E.classify(c('JK')), { type: 'set', size: 1, rank: 13 });
+  for (const bad of ['S5 JK', 'S5 H5 JK', 'S5 S6 JK', 'S5 S7 JK', 'S5 H5 D5 JK', 'S5 H5 D5 C5 JK']) assert.equal(E.classify(c(bad)), null, bad);
+  assert.deepEqual(E.legalMoves(c('S5 H5 JK'), null).filter(m => m.includes(J)), [[J]]);
+  assert.deepEqual(E.legalMoves(c('S5 JK'), E.classify(c('S4 H4'))), []);
+  const s = rig(['S4 H4 D4 JK S9', 'S5', 'S6', 'S7', 'S8']);
+  assert.throws(() => E.play(s, 0, c('S4 H4 D4 JK')));
 });
 
 test('comparisons, normal and in a revolution', () => {
@@ -54,9 +54,9 @@ test('legalMoves matches a brute-force search', () => {
     const hand = E.newGame().players[0].hand;
     if (k % 2 && !hand.includes(J)) hand[0] = J;
     const table = [null, c('S5'), c('S4 H4'), c('S4 S5 S6')][k % 4], rev = k % 3 === 0;
-    const t = table && E.classify(table, rev);
+    const t = table && E.classify(table);
     let n = 0;
-    for (let m = 1; m < 1024; m++) if (E.beats(E.classify(hand.filter((_, i) => m >> i & 1), rev), t, rev)) n++;
+    for (let m = 1; m < 1024; m++) if (E.beats(E.classify(hand.filter((_, i) => m >> i & 1)), t, rev)) n++;
     assert.equal(E.legalMoves(hand, t, rev).length, n);
   }
 });
@@ -81,10 +81,10 @@ test('when the winner has gone out the next in order leads', () => {
 });
 
 test('four of a kind flips strength, a second one flips it back', () => {
-  const s = rig(['S5 H5 D5 C5 S9', 'S4 H4 D4 JK H9', 'S6 H6', 'S7 H7', 'S8 H8']);
+  const s = rig(['S5 H5 D5 C5 S9', 'S4 H4 D4 C4 H9', 'S6 H6', 'S7 H7', 'S8 H8']);
   assert.equal(E.play(s, 0, c('S5 H5 D5 C5')).revolution, true);
   assert.equal(s.rev, true);
-  E.play(s, 1, c('S4 H4 D4 JK'));
+  E.play(s, 1, c('S4 H4 D4 C4'));
   assert.equal(s.rev, false);
 });
 

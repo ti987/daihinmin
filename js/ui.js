@@ -198,7 +198,7 @@
       if (moves.length) {
         const n = s.table && s.table.size;
         say(!s.table ? 'You lead. Play any single, set or run.' : s.table.type === 'run' ? `Your turn. Beat the run of ${n}, or pass.` :
-          `Your turn. Beat the ${['single', 'pair', 'triple', 'four of a kind', 'five of a kind'][n - 1]}, or pass.`);
+          `Your turn. Beat the ${['single', 'pair', 'triple', 'four of a kind'][n - 1]}, or pass.`);
         ids = await ask();
       } else {
         say('Nothing you can play, so you pass.');

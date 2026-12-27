@@ -25,8 +25,8 @@
     for (const m of E.legalMoves(hand, table, rev)) {
       const rest = hand.filter(c => !m.includes(c));
       if (!rest.length) return m;
-      const what = E.classify(m, rev);
-      const flip = what.type === 'set' && what.size >= 4 ? !rev : rev;
+      const what = E.classify(m);
+      const flip = what.type === 'set' && what.size === 4 ? !rev : rev;
       let score = cost(rest, flip) + danger * 0.5 * strength(what.rank, rev) ** 4;
       if (m.includes(E.JOKER)) score += 0.5 * danger;
       if (score < bestScore) { best = m; bestScore = score; }

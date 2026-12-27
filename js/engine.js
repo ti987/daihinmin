@@ -29,17 +29,15 @@
   }
 
   // What a group of cards is: { type: 'set'|'run', size, rank } or null. For a run, rank is its lowest card.
-  function classify(ids, rev = false) {
+  // The joker is only ever a single, ranked above everything. It is never wild.
+  function classify(ids) {
     const n = ids.length;
     if (!n || new Set(ids).size !== n) return null;
-    const nat = ids.filter(c => c !== JOKER).sort(byRank);
-    if (!nat.length) return { type: 'set', size: 1, rank: 13 };
-    const lo = rank(nat[0]), hi = rank(nat[nat.length - 1]);
+    if (ids.includes(JOKER)) return n === 1 ? { type: 'set', size: 1, rank: 13 } : null;
+    const sorted = ids.slice().sort(byRank), lo = rank(sorted[0]), hi = rank(sorted[n - 1]);
     if (lo === hi) return { type: 'set', size: n, rank: lo };
-    if (n < 3 || nat.some(c => suit(c) !== suit(nat[0])) || hi - lo >= n) return null;
-    // A joker at the end of a run may sit on either side: take the stronger reading.
-    const start = rev ? Math.max(0, hi - n + 1) : Math.min(lo, 13 - n);
-    return { type: 'run', size: n, rank: start };
+    if (n < 3 || sorted.some(c => suit(c) !== suit(sorted[0])) || hi - lo !== n - 1) return null;
+    return { type: 'run', size: n, rank: lo };
   }
 
   function beats(p, table, rev = false) {
@@ -55,28 +53,20 @@
   }
 
   function legalMoves(hand, table, rev = false) {
-    const joker = hand.includes(JOKER), has = new Set(hand), found = new Map();
+    const has = new Set(hand), moves = [];
     const add = ids => {
-      const sorted = ids.slice().sort(byRank);
-      if (beats(classify(sorted, rev), table, rev)) found.set(sorted.join(), sorted);
+      if (beats(classify(ids), table, rev)) moves.push(ids);
     };
-    if (joker) add([JOKER]);
+    if (has.has(JOKER)) add([JOKER]);
     for (let r = 0; r < 13; r++) {
-      for (const s of subsets(hand.filter(c => rank(c) === r))) {
-        add(s);
-        if (joker) add([...s, JOKER]);
-      }
+      subsets(hand.filter(c => rank(c) === r)).forEach(add);
     }
     for (let s = 0; s < 4; s++) for (let a = 0; a < 11; a++) for (let b = a + 2; b < 13; b++) {
       const seg = [];
       for (let r = a; r <= b; r++) seg.push(r * 4 + s);
-      const own = seg.filter(c => has.has(c));
-      if (own.length === seg.length) {
-        add(own);
-        if (joker) own.forEach(c => add([...own.filter(x => x !== c), JOKER]));
-      } else if (joker && own.length === seg.length - 1) add([...own, JOKER]);
+      if (seg.every(c => has.has(c))) add(seg);
     }
-    return [...found.values()];
+    return moves;
   }
 
   function newGame(rng = Math.random) {
@@ -153,14 +143,14 @@
 
   function play(s, pid, ids) {
     assertTurn(s, pid);
-    const p = s.players[pid], what = classify(ids, s.rev);
+    const p = s.players[pid], what = classify(ids);
     if (!ids.every(c => p.hand.includes(c)) || !beats(what, s.table, s.rev)) throw new Error('illegal play');
     const ev = { revolution: false, finished: false, cleared: false, roundOver: false };
     p.hand = p.hand.filter(c => !ids.includes(c));
     s.table = what;
     s.last = pid;
     s.trick.push({ pid, ids: ids.slice().sort(byRank) });
-    if (what.type === 'set' && what.size >= 4) { s.rev = !s.rev; ev.revolution = true; }
+    if (what.type === 'set' && what.size === 4) { s.rev = !s.rev; ev.revolution = true; }
     if (!p.hand.length) {
       s.out.push(pid);
       ev.finished = true;
