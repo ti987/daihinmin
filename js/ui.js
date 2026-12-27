@@ -127,7 +127,7 @@
 
   function draw(deal) {
     document.body.classList.toggle('rev', s.rev);
-    $('round').textContent = `Round ${s.round} of ${s.rounds}${s.eightStop ? ' · 8-stop' : ''}`;
+    $('round').textContent = `Round ${s.round} of ${s.rounds}${s.eightStop ? ' · 8\u2011stop' : ''}`;
     $('strength').innerHTML = s.rev ? 'Weak Joker 2 A … 5 4 <b>3 strong</b>' : 'Weak 3 4 5 … A 2 <b>Joker strong</b>';
     s.players.forEach(p => {
       const on = s.phase === 'play' && s.turn === p.id, place = s.out.indexOf(p.id);
