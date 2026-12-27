@@ -36,8 +36,8 @@ test('the joker is a single above 2 and never wild', () => {
 test('comparisons, normal and in a revolution', () => {
   assert(ok('S2', 'SA')); assert(ok('S3', 'S4', true));
   assert(!ok('S4', 'H4')); assert(!ok('S4', 'S3', true));
-  assert(ok('JK', 'S2')); assert(ok('JK', 'S3', true));
-  assert(!ok('S3', 'JK')); assert(!ok('S3', 'JK', true));
+  assert(ok('JK', 'S2')); assert(!ok('JK', 'S3', true)); assert(!ok('JK', 'S2', true));
+  assert(!ok('S3', 'JK')); assert(ok('S3', 'JK', true)); assert(ok('S2', 'JK', true));
   assert(!ok('S9 H9', 'S4')); assert(ok('S9 H9', 'S4 H4'));
   assert(ok('H4 H5 H6', 'S3 S4 S5')); assert(!ok('H4 H5 H6 H7', 'S3 S4 S5')); assert(!ok('H9 S9 D9', 'S3 S4 S5'));
 });

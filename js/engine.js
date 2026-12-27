@@ -29,7 +29,7 @@
   }
 
   // What a group of cards is: { type: 'set'|'run', size, rank } or null. For a run, rank is its lowest card.
-  // The joker is only ever a single, ranked above everything. It is never wild.
+  // The joker is only ever a single, never wild. It ranks above 2, so in a revolution it is the weakest card.
   function classify(ids) {
     const n = ids.length;
     if (!n || new Set(ids).size !== n) return null;
@@ -43,8 +43,7 @@
   function beats(p, table, rev = false) {
     if (!p) return false;
     if (!table) return true;
-    if (p.type !== table.type || p.size !== table.size || table.rank === 13) return false;
-    if (p.rank === 13) return true;
+    if (p.type !== table.type || p.size !== table.size) return false;
     return rev ? p.rank < table.rank : p.rank > table.rank;
   }
 

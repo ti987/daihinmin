@@ -128,7 +128,7 @@
   function draw(deal) {
     document.body.classList.toggle('rev', s.rev);
     $('round').textContent = `Round ${s.round} of ${s.rounds}`;
-    $('strength').innerHTML = s.rev ? 'Weak 2 A K … 5 4 <b>3 strong</b>' : 'Weak 3 4 5 … K A <b>2 strong</b>';
+    $('strength').innerHTML = s.rev ? 'Weak Joker 2 A … 5 4 <b>3 strong</b>' : 'Weak 3 4 5 … A 2 <b>Joker strong</b>';
     s.players.forEach(p => {
       const on = s.phase === 'play' && s.turn === p.id, place = s.out.indexOf(p.id);
       const info = place >= 0 ? `Finished ${['1st', '2nd', '3rd', '4th', '5th'][place]}` : `${p.hand.length} card${p.hand.length === 1 ? '' : 's'}`;
@@ -232,7 +232,7 @@
     s.turn = pid;
     draw();
     if (ev.revolution) {
-      say(s.rev ? 'Revolution! 3 is now the strongest.' : 'Counter-revolution! 2 is strongest again.');
+      say(s.rev ? 'Revolution! 3 is now the strongest and the joker the weakest.' : 'Counter-revolution! The joker and 2 are strongest again.');
       $('shout').classList.remove('go');
       void $('shout').offsetWidth;
       $('shout').classList.add('go');

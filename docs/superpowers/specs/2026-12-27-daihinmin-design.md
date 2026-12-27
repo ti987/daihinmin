@@ -6,7 +6,7 @@
 - 5 players: one human, four computer. Ranks: 大富豪, 富豪, 平民, 貧民, 大貧民.
 - 53 cards (one joker). 10 each; the other 3 are discarded face down before play.
 - Play order in each round runs daihinmin → hinmin → heimin → fugō → daifugō, daihinmin leading.
-- The joker is played only as a single and ranks above 2. It is not wild.
+- The joker is played only as a single and ranks above 2. It is not wild. In a revolution it is the lowest card.
 - Revolution is on. No 8-stop, no suit lock, no fallen tycoon.
 
 ## Proposed, not objected to
@@ -18,7 +18,6 @@
 - Round 1 has no ranks: random seating, random leader, no exchange.
 - Seats are rearranged every round so play always goes clockwise. The human stays at the bottom.
 - The trick winner leads next. If they have gone out, the next player in order leads.
-- The joker stays highest in a revolution too.
 - Revolution: four of a kind. Lasts for the round; a second one cancels it.
 - A run is beaten only by a run of the same length that starts higher (lower in a revolution).
 - Exchange: 大貧民 gives best 2 to 大富豪, 貧民 gives best 1 to 富豪; the rich return any cards they choose.

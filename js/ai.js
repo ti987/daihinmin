@@ -2,14 +2,14 @@
 (function (root) {
   const E = typeof module !== 'undefined' ? require('./engine.js') : root.Engine;
 
-  const strength = (r, rev) => (r === 13 ? 1 : (rev ? 12 - r : r) / 12);
+  const strength = (r, rev) => (rev ? 13 - r : r) / 13;
 
   // Roughly how many turns a hand still needs; weak cards count for more.
   function cost(hand, rev, depth = 2) {
     let total = 0;
     const n = Array(14).fill(0);
     hand.forEach(c => n[E.rank(c)]++);
-    n.forEach((k, r) => { if (k) total += r === 13 ? 0.2 : k >= 4 ? 0.7 : 0.6 + 1.5 * (1 - strength(r, rev)); });
+    n.forEach((k, r) => { if (k) total += r === 13 && !rev ? 0.2 : k >= 4 ? 0.7 : 0.6 + 1.5 * (1 - strength(r, rev)); });
     if (depth) for (const run of E.legalMoves(hand.filter(c => c !== E.JOKER), null, rev)) {
       if (run.length < 3 || E.classify(run).type !== 'run') continue;
       const mid = E.rank(run[1]);
@@ -28,7 +28,7 @@
       const what = E.classify(m);
       const flip = what.type === 'set' && what.size === 4 ? !rev : rev;
       let score = cost(rest, flip) + danger * 0.5 * strength(what.rank, rev) ** 4;
-      if (m.includes(E.JOKER)) score += 0.5 * danger;
+      if (m.includes(E.JOKER) && !rev) score += 0.5 * danger;
       if (score < bestScore) { best = m; bestScore = score; }
     }
     return best;

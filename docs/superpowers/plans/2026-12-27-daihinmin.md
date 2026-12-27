@@ -11,7 +11,7 @@ Must open from `file://` (classic scripts, no modules). Must work at 360px wide.
 ## Review focus
 - The trick winner has gone out → next in order leads.
 - Joker with any other card → never a legal play.
-- Lone joker on the table → everyone passes, the round never sticks.
+- Joker on the table → unbeatable normally, beaten by any single in a revolution; the round never sticks.
 - Revolution mid-trick → comparisons flip at once.
 - Reload mid-round → game resumes.
 
