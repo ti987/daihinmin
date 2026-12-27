@@ -65,11 +65,10 @@
     const place = {};
     const put = (id, x, y, rot, k, z, cls = '') => { place[id] = { x, y, rot, k, z, cls }; };
 
-    const start = s.order.indexOf(ME);
+    const start = s.order.indexOf(ME), show = s.phase === 'roundEnd' || s.phase === 'gameOver';
     s.players.forEach(p => { seats[p.id].hidden = p.id === ME; });
     for (let i = 1; i < 5; i++) {
       const p = s.players[s.order[(start + i) % 5]], [x, y] = spots[i - 1], n = p.hand.length;
-      const show = s.phase === 'roundEnd' || s.phase === 'gameOver';
       Object.assign(seats[p.id].style, { left: x + 'px', top: y + 'px' });
       p.hand.forEach((id, j) => {
         const a = (j - (n - 1) / 2) * Math.min(9, 60 / n), r = av * 0.75;
@@ -88,7 +87,7 @@
       const step = cw * pk * Math.min(0.62, 2.4 / n);
       t.ids.forEach((id, j) => put(id, cx + (j - (n - 1) / 2) * step + (old ? jitter(i, 1) * 22 : 0), cy - 10 + (old ? jitter(i, 2) * 12 : 0), (old ? jitter(i, 3) * 9 : jitter(i, 3) * 2), pk, 40 + i * 6 + j, old ? 'old' : ''));
     });
-    s.dead.forEach((id, i) => put(id, Math.max(dx, 52) + (i - 1) * cw * 0.13, cy, (i - 1) * 9, 0.5, 1 + i, 'down'));
+    s.dead.forEach((id, i) => put(id, Math.max(dx, 52) + (i - 1) * cw * 0.13, cy, (i - 1) * 9, 0.5, 1 + i, show ? '' : 'down'));
 
     cards.forEach((el, id) => {
       // Cards already swept away rest off the table edge.
@@ -302,6 +301,7 @@
     const tied = over && s.players.filter(p => p.points === top.points).length > 1;
     $('result-title').textContent = !over ? `Round ${s.round} results` : tied ? 'The match ends level at the top' : top.id === ME ? 'You win the match' : `${top.name} wins the match`;
     $('result-list').innerHTML = rows(over ? standing() : s.out.map(q => s.players[q]), p => (over ? 'points' : `+${E.POINTS[p.title]} this round`));
+    $('result-dead').innerHTML = s.dead.slice().sort((a, b) => a - b).map(id => `<div class="mini" role="img" aria-label="${label(id)}">${Art.cardFace(id)}</div>`).join('');
     $('btn-next').textContent = over ? 'Play again' : `Deal round ${s.round + 1}`;
     say(over ? 'The match is over.' : 'Round over.');
     draw();

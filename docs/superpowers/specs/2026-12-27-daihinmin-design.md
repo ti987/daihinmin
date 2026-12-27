@@ -4,7 +4,7 @@
 
 ## Decided by the owner
 - 5 players: one human, four computer. Ranks: 大富豪, 富豪, 平民, 貧民, 大貧民.
-- 53 cards (one joker). 10 each; the other 3 are discarded face down before play.
+- 53 cards (one joker). 10 each; the other 3 are discarded face down before play, and shown when the round ends.
 - Play order in each round runs daihinmin → hinmin → heimin → fugō → daifugō, daihinmin leading.
 - The joker is played only as a single and ranks above 2. It is not wild. In a revolution it is the lowest card.
 - Revolution is on. 8-stop is an option. No suit lock, no fallen tycoon.

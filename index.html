@@ -34,7 +34,7 @@
   <button id="btn-pass">Pass</button>
 </footer>
 
-<dialog id="dlg-result" aria-labelledby="result-title"><h2 id="result-title"></h2><ol id="result-list"></ol><button class="gold" id="btn-next"></button></dialog>
+<dialog id="dlg-result" aria-labelledby="result-title"><h2 id="result-title"></h2><ol id="result-list"></ol><div class="dead-row"><span>Discarded</span><div id="result-dead"></div></div><button class="gold" id="btn-next"></button></dialog>
 <dialog id="dlg-scores" aria-labelledby="scores-title"><h2 id="scores-title">Scores</h2><ol id="scores-list"></ol><form method="dialog"><button class="gold">Back to the table</button></form></dialog>
 <dialog id="dlg-new" aria-labelledby="new-title"><h2 id="new-title">Start a new game?</h2><p>The current game and its scores will be lost.</p><form method="dialog"><label class="opt"><input type="checkbox" id="opt-eight"><span><b>8-stop</b> <span lang="ja">8切り</span><br>Playing an 8 clears the table and you lead again.</span></label><button value="yes" class="gold">Start new game</button> <button value="no">Keep playing</button></form></dialog>
 <dialog id="dlg-rules" aria-labelledby="rules-title">
@@ -51,7 +51,7 @@
   <h3>Between rounds</h3>
   <p>The daihinmin gives their two best cards to the daifugō and gets any two back. The hinmin and fugō swap one card the same way. Seats then change so that play runs from daihinmin up to daifugō, and the daihinmin leads.</p>
   <h3>Dealing and scoring</h3>
-  <p>Everyone gets 10 of the 53 cards; the other 3 are discarded face down. Finishing places earn 4, 3, 2, 1 and 0 points over five rounds.</p>
+  <p>Everyone gets 10 of the 53 cards; the other 3 are discarded face down and shown when the round ends. Finishing places earn 4, 3, 2, 1 and 0 points over five rounds.</p>
   <form method="dialog"><button class="gold">Got it</button></form>
 </dialog>
 <script src="js/engine.js"></script>
