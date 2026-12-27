@@ -12,7 +12,7 @@
   const POINTS = [4, 3, 2, 1, 0];
   const PLAYERS = [
     { name: 'You', kind: 'shiba' }, { name: 'Kitsune', kind: 'fox' }, { name: 'Tanuki', kind: 'tanuki' },
-    { name: 'Neko', kind: 'cat' }, { name: 'Kaeru', kind: 'frog' },
+    { name: 'Neko', kind: 'cat' }, { name: 'Tori', kind: 'rooster' },
   ];
 
   const rank = id => (id === JOKER ? 13 : id >> 2);
@@ -172,6 +172,6 @@
     return { cleared: advance(s) };
   }
 
-  const api = { JOKER, RANKS, SUITS, TITLES, POINTS, rank, suit, classify, beats, legalMoves, newGame, startRound, payTribute, returnCards, play, pass };
+  const api = { JOKER, RANKS, SUITS, TITLES, POINTS, PLAYERS, rank, suit, classify, beats, legalMoves, newGame, startRound, payTribute, returnCards, play, pass };
   if (typeof module !== 'undefined') module.exports = api; else root.Engine = api;
 })(this);

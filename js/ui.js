@@ -181,7 +181,10 @@
   function load() {
     try {
       const v = JSON.parse(localStorage.getItem(KEY));
-      return v && v.players.length === 5 && v.dead.length === 3 ? v : null;
+      if (!v || v.players.length !== 5 || v.dead.length !== 3) return null;
+      // A game saved before a character changed takes on the current one.
+      v.players.forEach(p => Object.assign(p, E.PLAYERS[p.id]));
+      return v;
     } catch { return null; }
   }
 
