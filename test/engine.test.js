@@ -42,11 +42,54 @@ test('comparisons, normal and in a revolution', () => {
   assert(ok('H4 H5 H6', 'S3 S4 S5')); assert(!ok('H4 H5 H6 H7', 'S3 S4 S5')); assert(!ok('H9 S9 D9', 'S3 S4 S5'));
 });
 
-test('no 8-stop and no suit lock', () => {
+test('no suit lock, and 8-stop is off unless chosen', () => {
+  assert.equal(E.newGame().eightStop, false);
   const s = rig(['S8 S3', 'S9 S4', 'H10 S5', 'S6 H6', 'S7 H7']);
   assert.equal(E.play(s, 0, c('S8')).cleared, false);
   E.play(s, 1, c('S9')); E.play(s, 2, c('H10'));
   assert.equal(s.turn, 3);
+});
+
+test('8-stop: any play with an 8 clears the table and its player leads again', () => {
+  const hands = ['S3 H3 H9', 'S8 H8 D8 S4', 'S7 S9 H6', 'S5 H7', 'S6 H5'], on = { eightStop: true };
+  let s = rig(hands, on);
+  E.play(s, 0, c('S3'));
+  const ev = E.play(s, 1, c('S8'));
+  assert(ev.eightStop && ev.cleared);
+  assert.equal(s.turn, 1); assert.equal(s.table, null); assert.deepEqual(s.trick, []); assert.deepEqual(s.passed, []);
+  E.play(s, 1, c('H8 D8'));
+  assert.equal(s.turn, 1);
+  assert.equal(E.play(s, 1, c('S4')).eightStop, false);
+
+  s = rig(['S7 S8 S9 H3', 'S4', 'S5', 'S6', 'H7'], on);
+  assert.equal(E.play(s, 0, c('S7 S8 S9')).eightStop, true);
+  assert.equal(s.turn, 0);
+
+  s = rig(['S9 S3', 'S8 S4', 'S5', 'S6', 'S7'], on);
+  E.play(s, 0, c('S9'));
+  assert.throws(() => E.play(s, 1, c('S8')), 'an 8 must still beat the table');
+});
+
+test('8-stop: four 8s also start a revolution', () => {
+  const s = rig(['S8 H8 D8 C8 S3', 'S4', 'S5', 'S6', 'S7'], { eightStop: true });
+  const ev = E.play(s, 0, c('S8 H8 D8 C8'));
+  assert(ev.revolution && ev.eightStop && s.rev);
+  assert.equal(s.turn, 0);
+});
+
+test('8-stop: going out on an 8 gives the lead to the next in order', () => {
+  const s = rig(['S3 H3', 'S8', 'S5 H5', 'S6 H6', 'S7 H7'], { eightStop: true });
+  E.play(s, 0, c('S3'));
+  const ev = E.play(s, 1, c('S8'));
+  assert(ev.finished && ev.cleared);
+  assert.equal(s.turn, 2); assert.equal(s.table, null);
+});
+
+test('8-stop lasts for every round of the game', () => {
+  const s = rig(['S3', 'S4', 'S5', 'S6', 'S7 H7'], { eightStop: true });
+  [0, 1, 2, 3].forEach(i => E.play(s, i, c('S' + (3 + i))));
+  assert.equal(E.startRound(s).eightStop, true);
+  assert.equal(E.newGame(Math.random, { eightStop: true }).eightStop, true);
 });
 
 test('legalMoves matches a brute-force search', () => {

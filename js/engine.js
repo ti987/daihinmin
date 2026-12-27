@@ -17,6 +17,7 @@
 
   const rank = id => (id === JOKER ? 13 : id >> 2);
   const suit = id => (id === JOKER ? -1 : id & 3);
+  const hasEight = ids => ids.some(c => rank(c) === 5);
   const byRank = (a, b) => a - b;
 
   function shuffle(list, rng) {
@@ -68,8 +69,10 @@
     return moves;
   }
 
-  function newGame(rng = Math.random) {
+  // With eightStop on, any play containing an 8 clears the table.
+  function newGame(rng = Math.random, { eightStop = false } = {}) {
     const s = {
+      eightStop,
       round: 0, rounds: ROUNDS, phase: 'new', order: shuffle([0, 1, 2, 3, 4], rng),
       players: PLAYERS.map((p, id) => ({ ...p, id, human: id === 0, hand: [], title: null, points: 0 })),
     };
@@ -126,14 +129,20 @@
     return null;
   }
 
+  // Sweeps the table; whoever played last leads, or the next in order if they have gone out.
+  function clearTable(s) {
+    const alive = q => !s.out.includes(q);
+    s.turn = alive(s.last) ? s.last : after(s, s.last, alive);
+    Object.assign(s, { table: null, trick: [], passed: [], last: null });
+    return true;
+  }
+
   // Moves the turn on. Returns true when the table was cleared.
   function advance(s) {
     const alive = q => !s.out.includes(q);
     const next = after(s, s.turn, q => alive(q) && q !== s.last && !s.passed.includes(q));
     if (next !== null) { s.turn = next; return false; }
-    s.turn = alive(s.last) ? s.last : after(s, s.last, alive);
-    Object.assign(s, { table: null, trick: [], passed: [], last: null });
-    return true;
+    return clearTable(s);
   }
 
   function assertTurn(s, pid) {
@@ -144,7 +153,7 @@
     assertTurn(s, pid);
     const p = s.players[pid], what = classify(ids);
     if (!ids.every(c => p.hand.includes(c)) || !beats(what, s.table, s.rev)) throw new Error('illegal play');
-    const ev = { revolution: false, finished: false, cleared: false, roundOver: false };
+    const ev = { revolution: false, finished: false, cleared: false, roundOver: false, eightStop: !!s.eightStop && hasEight(ids) };
     p.hand = p.hand.filter(c => !ids.includes(c));
     s.table = what;
     s.last = pid;
@@ -161,7 +170,7 @@
         return ev;
       }
     }
-    ev.cleared = advance(s);
+    ev.cleared = ev.eightStop ? clearTable(s) : advance(s);
     return ev;
   }
 
@@ -172,6 +181,6 @@
     return { cleared: advance(s) };
   }
 
-  const api = { JOKER, RANKS, SUITS, TITLES, POINTS, PLAYERS, rank, suit, classify, beats, legalMoves, newGame, startRound, payTribute, returnCards, play, pass };
+  const api = { JOKER, RANKS, SUITS, TITLES, POINTS, PLAYERS, rank, suit, hasEight, classify, beats, legalMoves, newGame, startRound, payTribute, returnCards, play, pass };
   if (typeof module !== 'undefined') module.exports = api; else root.Engine = api;
 })(this);

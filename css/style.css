@@ -69,6 +69,7 @@ dialog::backdrop{background:#070919c7}
 dialog h2{font-size:32px;margin-bottom:14px}dialog h3{font-size:19px;margin:16px 0 2px}dialog p{margin:0 0 8px}
 dialog button{margin-top:16px;color:#1d2238;border-color:#1d223855}
 dialog :focus-visible{outline-color:#1d2238}
+dialog .opt{display:flex;gap:12px;align-items:center;min-height:44px;margin-top:12px;cursor:pointer}.opt input{flex:none;width:24px;height:24px;margin:0;accent-color:#a86f14}
 dialog ol{list-style:none;margin:0;padding:0}
 dialog li{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:12px;align-items:center;padding:7px 0;border-top:1px solid #d8c9a4}
 dialog li .pic{height:58px}dialog li b{font-size:18px}

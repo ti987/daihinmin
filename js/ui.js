@@ -127,7 +127,7 @@
 
   function draw(deal) {
     document.body.classList.toggle('rev', s.rev);
-    $('round').textContent = `Round ${s.round} of ${s.rounds}`;
+    $('round').textContent = `Round ${s.round} of ${s.rounds}${s.eightStop ? ' · 8-stop' : ''}`;
     $('strength').innerHTML = s.rev ? 'Weak Joker 2 A … 5 4 <b>3 strong</b>' : 'Weak 3 4 5 … A 2 <b>Joker strong</b>';
     s.players.forEach(p => {
       const on = s.phase === 'play' && s.turn === p.id, place = s.out.indexOf(p.id);
@@ -215,7 +215,7 @@
       draw();
       await wait((s.out.includes(ME) ? 420 : 800) + Math.random() * 300);
       const others = s.players.filter(q => q !== p && !s.out.includes(q.id)).map(q => q.hand.length);
-      ids = AI.choose({ hand: p.hand, table: s.table, rev: s.rev, others });
+      ids = AI.choose({ hand: p.hand, table: s.table, rev: s.rev, eightStop: s.eightStop, others });
     }
     if (!ids) {
       bubble(pid, 'Pass');
@@ -240,6 +240,11 @@
       void $('shout').offsetWidth;
       $('shout').classList.add('go');
       await wait(1900);
+    }
+    if (ev.eightStop && !ev.roundOver) {
+      bubble(pid, '8-stop!');
+      say(ev.finished ? '8-stop! The table is cleared.' : mine ? '8-stop! You clear the table and lead again.' : `8-stop! ${p.name} clears the table and leads again.`);
+      await wait(1100);
     }
     if (ev.finished) {
       const t = E.TITLES[s.out.indexOf(pid)];
@@ -274,7 +279,7 @@
       say(`${s.players[up.from].name} gave you ${names(up.cards)}. Choose ${need === 1 ? 'a card' : 'two cards'} to give back.`);
       E.returnCards(s, ME, await ask());
     }
-    for (const t of s.tributes) if (!t.back) E.returnCards(s, t.to, AI.chooseReturn(s.players[t.to].hand, t.cards.length));
+    for (const t of s.tributes) if (!t.back) E.returnCards(s, t.to, AI.chooseReturn(s.players[t.to].hand, t.cards.length, s.eightStop));
     save();
     if (down) {
       got = down.back;
@@ -306,10 +311,10 @@
     await new Promise(r => { $('btn-next').onclick = () => { $('dlg-result').close(); if (mine === run) r(); }; });
   }
 
-  async function game(saved) {
+  async function game(saved, opts) {
     const mine = ++run;
     [picked, got, moves, answer, need] = [[], [], null, null, 0];
-    s = saved || E.newGame();
+    s = saved || E.newGame(Math.random, opts);
     document.querySelectorAll('.say.show').forEach(e => e.classList.remove('show'));
     let deal = !saved;
     while (mine === run) {
@@ -325,7 +330,7 @@
       else if (s.phase === 'exchange') await exchange();
       else {
         await results();
-        if (s.phase === 'gameOver') s = E.newGame(); else E.startRound(s);
+        if (s.phase === 'gameOver') s = E.newGame(Math.random, { eightStop: s.eightStop }); else E.startRound(s);
         deal = true;
       }
     }
@@ -335,8 +340,8 @@
   $('btn-pass').onclick = () => { if (answer) answer(null); };
   $('btn-rules').onclick = () => $('dlg-rules').showModal();
   $('btn-scores').onclick = () => { $('scores-list').innerHTML = rows(standing(), () => 'points'); $('dlg-scores').showModal(); };
-  $('btn-new').onclick = () => { $('dlg-new').returnValue = 'no'; $('dlg-new').showModal(); };
-  $('dlg-new').addEventListener('close', () => { if ($('dlg-new').returnValue === 'yes') game(); });
+  $('btn-new').onclick = () => { $('dlg-new').returnValue = 'no'; $('opt-eight').checked = !!s.eightStop; $('dlg-new').showModal(); };
+  $('dlg-new').addEventListener('close', () => { if ($('dlg-new').returnValue === 'yes') game(null, { eightStop: $('opt-eight').checked }); });
   // The result must be answered with its button.
   $('dlg-result').addEventListener('cancel', e => e.preventDefault());
   const ro = new ResizeObserver(() => { if (s) { $('stage').classList.add('instant'); layout(); void $('stage').offsetWidth; $('stage').classList.remove('instant'); } });
