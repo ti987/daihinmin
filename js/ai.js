@@ -6,7 +6,8 @@
 
   // Roughly how many turns a hand still needs; weak cards count for more.
   // With 8-stop on, an 8 costs almost nothing: it can be shed without giving up the lead.
-  function cost(hand, rev, stop, depth = 2) {
+  // A run needs the lead (or a lower run) to go down at all; runTax is the price of waiting for that.
+  function cost(hand, rev, stop, depth = 2, runTax = 0) {
     let total = 0;
     const n = Array(14).fill(0);
     hand.forEach(c => n[E.rank(c)]++);
@@ -15,15 +16,17 @@
       if (run.length < 3 || E.classify(run).type !== 'run') continue;
       const mid = E.rank(run[1]);
       const own = stop && E.hasEight(run) ? 0.2 : 0.7 + 0.5 * (1 - strength(mid, rev));
-      total = Math.min(total, own + cost(hand.filter(c => !run.includes(c)), rev, stop, depth - 1));
+      total = Math.min(total, own + runTax + cost(hand.filter(c => !run.includes(c)), rev, stop, depth - 1, runTax));
     }
     return total;
   }
 
   // view: { hand, table, rev, eightStop, others: [cards left for each opponent still in] }
   function choose({ hand, table, rev, eightStop = false, others }) {
-    const danger = Math.min(...others) <= 3 ? 0.4 : 1;
-    let best = null, bestScore = table ? cost(hand, rev, eightStop) + 0.3 : Infinity;
+    const low = Math.min(...others), danger = low <= 3 ? 0.4 : 1;
+    // The closer someone is to going out, the worse it is to sit on a run or to pass. Tuned by simulated matches.
+    const [runTax, passing] = low <= 2 ? [2, 1.5] : low <= 4 ? [1.5, 1] : [0.8, 0.3];
+    let best = null, bestScore = table ? cost(hand, rev, eightStop, 2, runTax) + passing : Infinity;
     for (const m of E.legalMoves(hand, table, rev)) {
       const rest = hand.filter(c => !m.includes(c));
       if (!rest.length) return m;
@@ -31,7 +34,7 @@
       if (stops && E.classify(rest)) return m; // clears the table, then the rest goes out in one play
       const what = E.classify(m);
       const flip = what.type === 'set' && what.size === 4 ? !rev : rev;
-      let score = cost(rest, flip, eightStop) + (stops ? 0 : danger * 0.5 * strength(what.rank, rev) ** 4);
+      let score = cost(rest, flip, eightStop, 2, runTax) + (stops ? 0 : danger * 0.5 * strength(what.rank, rev) ** 4);
       if (m.includes(E.JOKER) && !rev) score += 0.5 * danger;
       if (score < bestScore) { best = m; bestScore = score; }
     }

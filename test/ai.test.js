@@ -47,3 +47,14 @@ test('8-stop: uses an 8 to take the lead and go out', () => {
   assert.deepEqual(AI.choose({ hand, table: E.classify([4]), rev: false, eightStop: true, others: [5, 5] }), [20]);
   assert.deepEqual(AI.choose({ hand, table: null, rev: false, eightStop: true, others: [5, 5] }), [20]);
 });
+test('breaks up a run when someone is close to going out, but not early on', () => {
+  const run = [8, 12, 16], table = E.classify([4]); // spades 5 6 7, against a single 4
+  const pick = (hand, others) => AI.choose({ hand, table, rev: false, others });
+  for (const others of [[1, 6, 6, 6], [2, 5], [4, 6, 6]]) {
+    assert.equal(pick(run, others)?.length, 1, `others hold ${others}`);
+    assert.equal(pick([...run, 20], others)?.length, 1, `run of four, others hold ${others}`);
+  }
+  assert.equal(pick(run, [9, 9, 9, 9]), null);
+  // With the lead, the whole run goes down at once.
+  assert.deepEqual(AI.choose({ hand: [...run, 3], table: null, rev: false, others: [2, 5] }), run);
+});
